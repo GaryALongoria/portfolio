@@ -1,0 +1,1449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#4e0b51">
+  <title>Gary A Longoria</title>
+  <style>
+    /* Mobile-first base styles */
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      width: 100%;
+      min-height: 100%;
+      margin: 0;
+      background: url("assets/bgimage.jpg") center / cover no-repeat;
+    }
+
+    body {
+      overflow: hidden;
+      
+    }
+
+    #enterGate{
+      position:fixed;
+      top:0;
+      left:0;
+      width:100%;
+      height:100%;
+      background:#520644;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      z-index:9999;
+      transition:opacity 1s ease;
+      }
+
+    #enterButton{
+      color:white;
+      font-size:22px;
+      letter-spacing:8px;
+      cursor:pointer;
+      opacity:.85;
+      scale: .6;
+      margin-top: -200px;
+
+      transition:all .6s ease;
+      }
+
+    #enterButton:hover{
+      opacity:1;
+      scale: .6;
+      transform:scale(1.1);
+      }
+
+    /* Full-screen stage that centers the complete flower composition */
+    #flower-home {
+      position: relative;
+      width: 100%;
+      min-height: 100vh;
+      min-height: 100svh;
+      overflow: hidden;
+      
+    }
+
+    .flower-nav {
+      position: absolute;
+      inset: 0;
+    }
+
+    /* All flowers live on one 600 x 600 design canvas. */
+    #flower-composition {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 600px;
+      height: 600px;
+      transform: translate(-50%, -50%) scale(var(--flower-scale, 0.5));
+      transform-origin: center center;
+    }
+
+    .flower {
+      position: absolute;
+      display: block;
+      width: 150px;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .flower img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    /* Animated overlays: each is positioned relative to its flower button. */
+    .flower-hover-overlay {
+      position: absolute;
+      z-index: 5;
+      display: block;
+      height: auto;
+      pointer-events: none;
+    }
+
+    /* Adjust these values independently to size and position each overlay. */
+
+#fl1 .flower-hover-overlay--head {
+  position: absolute;
+  width: 300%;
+  height: auto;
+
+  /* Adjust head placement here */
+  left: -300px;
+  top: -350px;
+
+  transform: rotate(230deg);
+  transform-origin: center center;
+
+  z-index: 5;
+  display: block;
+  pointer-events: none;
+}
+
+
+    #fl2 .flower-hover-overlay--gfolio {
+      width: 500%;
+      left: -450px;
+      top: 120px;
+      transform: rotate(235deg);
+      position: absolute;
+      z-index: 10;
+      
+      
+    }
+ 
+    #fl3 .flower-hover-overlay--gathering {
+      width: 350%;
+      left: -120px;
+      top: -160px;
+      transform: rotate(140deg);
+      position: absolute;
+      scale: 1.1;
+      z-index: 15;
+      
+      
+    }
+        #fl4 .flower-hover-overlay--goodies {
+      width: 350%;
+      left: -150px;
+      top: -100px;
+      transform: rotate(150deg);
+      position: absolute;
+      z-index: 15;
+      
+      
+    }    
+
+    .flower:focus-visible {
+      outline: 2px solid #fff;
+      outline-offset: 5px;
+      border-radius: 50%;
+    }
+
+    /* Flower positions are coordinates on the shared design canvas. */
+    #fl1 { left: -40px; top: 150px;transform: rotate(130deg);scale:1.3;}
+    #fl2 { left: 130px; top: 220px;transform: rotate(160deg);scale:1.3; }
+    #fl3 { left: 180px; top: 450px; transform: rotate(220deg);scale:1.4; }
+    #fl4 { left: 10px; top: 700px;  transform: rotate(220deg);scale:1.4;}
+
+    #logo{
+      
+      scale: .5;
+      position: absolute;
+      left: -80px;
+      top: 300px;
+    }
+
+    #records {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      margin-left: 0;
+      transform: translate(25%, 140%) scale(1.2);
+      transform-origin: center center;
+      z-index: 8000;
+    }
+
+    /* One clickable record, occupying the original icon's position. */
+    #recordToggle {
+      display: block;
+      position: relative;
+      width: 150px;
+      height: 150px;
+      padding: 0;
+      margin: 0;
+      border: 0;
+      background: transparent;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+    #recordToggle .record-disc {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+    #recordTitleGif {
+      position: absolute;
+      width: 150px;
+      max-width: none;
+      height: auto;
+      left: 50%;
+      bottom: 10%;
+      transform: translateX(-50%);
+      pointer-events: none;
+    }
+    /* Square-format titles fit the existing record artwork without resizing the animation. */
+    #recordTitleGif[src^="assets/songs/"] { width: 112px; }
+    #recordTitleGif[hidden] { display: none; }
+    #recordToggle:focus-visible { outline: 3px solid white; outline-offset: 4px; }
+
+    /* Larger screens scale the entire composition, not individual flowers. */
+    @media (min-width: 768px) {
+      #flower-composition {
+        --flower-scale: 0.9;
+      }
+    }
+
+    /* Slightly smaller phones get a little more breathing room. */
+    @media (max-width: 360px) {
+      #flower-composition {
+        --flower-scale: 0.46;
+      }
+    }
+
+    /* Head Dress gallery: independent scrolling layer, without changing the flower canvas. */
+    #headDressGallery[hidden] { display: none !important; }
+    #headDressGallery {
+      position: fixed; inset: 0; z-index: 9000;
+      
+      display: flex; flex-direction: column;
+    }
+    .head-dress-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 16px; padding: 12px 18px;
+      padding-top: max(12px, env(safe-area-inset-top));
+      flex-shrink: 0;
+    }
+    .head-dress-bar h2 { margin: 0; font: 500 16px/1.4 system-ui,sans-serif; letter-spacing: .18em; }
+    #closeHeadDress { color: #fff; border: 1px solid #aaa; background: transparent;
+      border-radius: 50%; width: 42px; height: 42px; font: 28px/1 system-ui,sans-serif;
+      cursor: pointer; flex-shrink: 0; }
+    #headDressScroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch; padding: 20px 16px max(40px,env(safe-area-inset-bottom)); }
+    .head-dress-piece { width: min(100%, 720px); margin: 0 auto 34px; }
+    .head-dress-piece video, .head-dress-piece img {
+      display: block; max-width: 100%; width: 100%; height: auto; max-height: 78dvh;
+      object-fit: contain; background: #1d1621;
+    }
+    .head-dress-piece figcaption { margin-top: 9px; font: 12px/1.4 system-ui,sans-serif;
+      letter-spacing: .12em; text-align: center; color: #d6cad8; }
+    body.head-dress-open { overflow: hidden; }
+
+    /* Gary's Portfolio: separate lightweight, vertically scrolling image gallery. */
+    #portfolioGallery[hidden] { display: none !important; }
+    #portfolioGallery { position: fixed; inset: 0; z-index: 9000; display: flex; flex-direction: column; }
+    .portfolio-bar { display: flex; align-items: center; justify-content: flex-end; padding: 12px 18px; padding-top: max(12px,env(safe-area-inset-top)); flex-shrink: 0; }
+    #closePortfolio { color: #fff; border: 1px solid #aaa; background: transparent; border-radius: 50%; width: 42px; height: 42px; font: 28px/1 system-ui,sans-serif; cursor: pointer; }
+    #portfolioScroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding: 20px 16px max(40px,env(safe-area-inset-bottom)); }
+    .portfolio-piece { width: min(100%,720px); margin: 0 auto 34px; }
+    .portfolio-piece img, .portfolio-piece video { display: block; max-width: 100%; width: 100%; height: auto; max-height: 78dvh; object-fit: contain; }
+    body.portfolio-open { overflow: hidden; }
+
+    /* G's Goodies: same gallery presentation as the existing collections. */
+    #goodiesGallery[hidden] { display: none !important; }
+    #goodiesGallery { position: fixed; inset: 0; z-index: 9000; display: flex; flex-direction: column; }
+    .goodies-bar { display: flex; align-items: center; justify-content: flex-end; padding: 12px 18px; padding-top: max(12px,env(safe-area-inset-top)); flex-shrink: 0; }
+    #closeGoodies { color: #fff; border: 1px solid #aaa; background: transparent; border-radius: 50%; width: 42px; height: 42px; font: 28px/1 system-ui,sans-serif; cursor: pointer; }
+    #goodiesScroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding: 20px 16px max(40px,env(safe-area-inset-bottom)); }
+    .goodies-piece { width: min(100%,720px); margin: 0 auto 34px; }
+    .goodies-piece img, .goodies-piece video { display: block; width: 100%; height: auto; max-height: 78dvh; object-fit: contain; }
+    body.goodies-open { overflow: hidden; }
+    /* Friends gallery */
+    #friendsGallery[hidden] { display: none !important; }
+    #friendsGallery { position: fixed; inset: 0; z-index: 9000; display: flex; flex-direction: column; }
+    .friends-bar { display: flex; align-items: center; justify-content: flex-end; padding: 12px 18px; padding-top: max(12px,env(safe-area-inset-top)); flex-shrink: 0; }
+    #closeFriends { color: #fff; border: 1px solid #aaa; background: transparent; border-radius: 50%; width: 42px; height: 42px; font: 28px/1 system-ui,sans-serif; cursor: pointer; }
+    #friendsScroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding: 20px 16px max(40px,env(safe-area-inset-bottom)); }
+    .friends-piece { width: min(100%,720px); margin: 0 auto 34px; }
+    .friends-piece img { display: block; max-width: 100%; width: 100%; height: auto; max-height: 78dvh; object-fit: contain; }
+    body.friends-open { overflow: hidden; }
+
+    .friends-piece figcaption { color: #fff; text-align: center; font: 600 1.25rem/1.4 system-ui,sans-serif; margin-bottom: 10px; }
+    /* CHANNELS — right-hand navigation, based on the supplied layout.jpg.
+       Adjust these percentages to move the TV or individual icons. */
+    #channelsNav {
+      --channel-span: min(100vw, 480px, 66vh);
+      position: absolute;
+      inset: 0 0 0 auto;
+      width: var(--channel-span);
+      z-index: 8500;
+      pointer-events: none;
+    }
+    #channelsNav button {
+      position: absolute;
+      width: 41%;
+      aspect-ratio: 1;
+      display: block;
+      padding: 0;
+      margin: 0;
+      border: 0;
+      background: transparent;
+      transform: translate(-50%, -50%);
+      cursor: pointer;
+      pointer-events: auto;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+    #channelsNav button img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      pointer-events: none;
+    }
+    #channelsNav button:focus-visible { outline: 2px solid white; outline-offset: -12px; border-radius: 50%; }
+    #tvIcon {
+      left: 81%;
+      top: min(70%, calc(50% + 220px - var(--channel-span) * .205));
+      z-index: 3;
+    }
+    #channelLinks { position: absolute; inset: 0; pointer-events: none; }
+    #channelLinks[hidden] { display: none !important; }
+    #channelAnimation {
+      position: absolute;
+      width: 110%;
+      height: auto;
+      left: 0;
+      top: calc(9% - var(--channel-span) * .44);
+      pointer-events: none;
+      z-index: 0;
+    }
+    /* The transparent hover corridor lets the pointer travel from the TV to the
+       icons without closing the menu. It is disabled when the menu is pinned. */
+    #channelHoverBridge {
+      position: absolute;
+      inset: 0;
+      clip-path: polygon(8% 24%, 100% 17%, 100% 78%, 58% 78%, 43% 63%, 8% 48%);
+      pointer-events: none;
+      z-index: 1;
+    }
+    #channelsNav.is-open:not(.is-pinned) #channelHoverBridge { pointer-events: auto; }
+    #bootsIcon { left: 62%; top: 51%; z-index: 2; --channel-pop-delay: 80ms; }
+    #extraIcon { left: 81%; top: 30%; z-index: 2; --channel-pop-delay: 160ms; }
+    #roundhouseIcon { left: 30%; top: 36%; z-index: 2; --channel-pop-delay: 240ms; }
+    #channelsNav.is-open .channel-icon img {
+      animation: channelPop 520ms cubic-bezier(.2,.7,.3,1) both;
+      animation-delay: var(--channel-pop-delay);
+    }
+    @keyframes channelPop {
+      0% { opacity: 0; transform: scale(.08); }
+      60% { opacity: 1; transform: scale(1.22); }
+      80% { opacity: 1; transform: scale(.94); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+    @media (hover: none) {
+      #channelsNav.is-open #channelHoverBridge { pointer-events: none; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #channelsNav.is-open .channel-icon img { animation: none; }
+    }
+    .channel-section[hidden] { display: none !important; }
+    .channel-section {
+      position: fixed;
+      inset: 0;
+      z-index: 9001;
+      display: flex;
+      flex-direction: column;
+      background: #4e0b51 url("assets/bgimage.jpg") center / cover no-repeat;
+      color: white;
+    }
+    .channel-section-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-shrink: 0;
+      padding: max(12px, env(safe-area-inset-top)) 18px 12px;
+    }
+    .channel-section-bar h2 { margin: 0; font: 500 17px/1.4 system-ui, sans-serif; }
+    .channel-close {
+      color: #fff;
+      border: 1px solid #aaa;
+      background: transparent;
+      border-radius: 50%;
+      width: 42px;
+      height: 42px;
+      font: 28px/1 system-ui, sans-serif;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+    .channel-content { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding: 20px 16px max(40px, env(safe-area-inset-bottom)); }
+    .channel-piece { width: min(100%,720px); margin: 0 auto 34px; }
+    .channel-piece img, .channel-piece video { display: block; max-width: 100%; width: 100%; height: auto; max-height: 78dvh; object-fit: contain; }
+    body.channel-section-open { overflow: hidden; }
+  </style>
+</head>
+<body>
+
+  <div id="enterGate">
+    <div id="enterButton">
+      <img src="assets/garyenterlogo.gif" id="garyenterlogo" loading="eager" decoding="async">
+    </div>
+  </div>  
+  <main id="flower-home">
+    <nav class="flower-nav" aria-label="Main navigation">
+      <div id="flower-composition">
+        <button class="flower" id="fl1" type="button" aria-label="Open section one">
+          <img src="assets/fl.4.gif" alt="">
+        </button>
+        <button class="flower" id="fl2" type="button" aria-label="Open Gary's Portfolio gallery">
+          <img src="assets/fl.2.gif" alt="">
+        </button>
+        <button class="flower" id="fl3" type="button" aria-label="Open Friends gallery">
+          <img src="assets/fl.3.gif" alt="">
+        </button>
+        <button class="flower" id="fl4" type="button" aria-label="Open section four">
+          <img src="assets/fl.1.gif" alt="">
+        </button>
+      </div>
+    </nav>
+
+    <div id="records" aria-label="Record player">
+      <button id="recordToggle" type="button" aria-label="Play first record">
+        <img id="recordDisc" class="record-disc" src="assets/record1.png" alt="Default record" loading="eager" decoding="async">
+        <img id="recordTitleGif" src="" alt="" hidden aria-hidden="true">
+      </button>
+      <audio id="recordAudio" preload="none"></audio>
+    </div>
+
+    <img id="logo" src="assets/logo.png">
+    <!-- Channels: hover the TV on desktop, tap it on mobile. -->
+    <nav id="channelsNav" aria-label="Channels">
+      <button id="tvIcon" type="button" aria-label="Channels" aria-expanded="false" aria-controls="channelLinks">
+        <img src="assets/channels/tv_icon.png" alt="" width="250" height="250" decoding="async">
+      </button>
+      <div id="channelLinks" hidden>
+        <div id="channelHoverBridge" aria-hidden="true"></div>
+        <button class="channel-icon" id="bootsIcon" type="button" aria-label="Open Boots" aria-controls="bootsSection" data-channel="bootsSection">
+          <img src="assets/channels/boots_icon.png" alt="" width="250" height="250" decoding="async">
+        </button>
+        <button class="channel-icon" id="extraIcon" type="button" aria-label="Open Extra" aria-controls="extraSection" data-channel="extraSection">
+          <img src="assets/channels/extra_icon.png" alt="" width="250" height="250" decoding="async">
+        </button>
+        <button class="channel-icon" id="roundhouseIcon" type="button" aria-label="Open Roundhouse" aria-controls="roundhouseSection" data-channel="roundhouseSection">
+          <img src="assets/channels/roundhouse_icon.png" alt="" width="250" height="250" decoding="async">
+        </button>
+      </div>
+    </nav>
+  </main>
+  <section id="friendsGallery" role="dialog" aria-modal="true" aria-label="Friends gallery" hidden>
+    <header class="friends-bar"><button id="closeFriends" type="button" aria-label="Close Friends gallery">×</button></header>
+    <div id="friendsScroll" tabindex="0" aria-label="Scroll Friends photographs">
+      <figure class="friends-piece" data-friend="alexis"><figcaption>Alexis</figcaption><img src="assets/friends/alexis.webp" alt="Alexis" width="615" height="700" loading="lazy" decoding="async"></figure>
+      <figure class="friends-piece" data-friend="andre"><figcaption></figcaption><img src="assets/friends/andre.webp" alt="Andre" width="615" height="574" loading="lazy" decoding="async"></figure>
+      <figure class="friends-piece" data-friend="andrew"><figcaption></figcaption><img src="assets/friends/andrew.webp" alt="Andrew" width="615" height="700" loading="lazy" decoding="async"></figure>
+      <figure class="friends-piece" data-friend="blackie"><figcaption></figcaption><img src="assets/friends/blackie.webp" alt="Blackie" width="615" height="700" loading="lazy" decoding="async"></figure>
+      <figure class="friends-piece" data-friend="derrick"><figcaption></figcaption><img src="assets/friends/derrick.webp" alt="Derrick" width="615" height="574" loading="lazy" decoding="async"></figure>
+      <figure class="friends-piece" data-friend="diaz"><figcaption></figcaption><img src="assets/friends/diaz.webp" alt="Diaz" width="615" height="700" loading="lazy" decoding="async"></figure>
+      <figure class="friends-piece" data-friend="franz"><figcaption></figcaption><img src="assets/friends/franz.webp" alt="Franz" width="615" height="700" loading="lazy" decoding="async"></figure>
+      <figure class="friends-piece" data-friend="jack"><figcaption></figcaption><img src="assets/friends/jack.webp" alt="Jack" width="615" height="700" loading="lazy" decoding="async"></figure>
+      <figure class="friends-piece" data-friend="kabir"><figcaption></figcaption><img src="assets/friends/kabir.webp" alt="Kabir" width="615" height="574" loading="lazy" decoding="async"></figure>
+      <figure class="friends-piece" data-friend="matt"><figcaption></figcaption><img src="assets/friends/matt.webp" alt="Matt" width="615" height="700" loading="lazy" decoding="async"></figure>
+      <figure class="friends-piece" data-friend="mehmei"><figcaption></figcaption><img src="assets/friends/mehmei.webp" alt="Mehmei" width="615" height="574" loading="lazy" decoding="async"></figure>
+      <figure class="friends-piece" data-friend="mel"><figcaption></figcaption><img src="assets/friends/mel.webp" alt="Mel" width="615" height="574" loading="lazy" decoding="async"></figure>
+      <figure class="friends-piece" data-friend="nate"><figcaption></figcaption><img src="assets/friends/nate.webp" alt="Nate" width="615" height="700" loading="lazy" decoding="async"></figure>
+      <figure class="friends-piece" data-friend="preston"><figcaption></figcaption><img src="assets/friends/preston.webp" alt="Preston" width="615" height="700" loading="lazy" decoding="async"></figure>
+      <figure class="friends-piece" data-friend="roberto"><figcaption></figcaption><img src="assets/friends/roberto.webp" alt="Roberto" width="615" height="700" loading="lazy" decoding="async"></figure>
+      <figure class="friends-piece" data-friend="rockett"><figcaption></figcaption><img src="assets/friends/rockett.webp" alt="Rockett" width="615" height="700" loading="lazy" decoding="async"></figure>
+      <figure class="friends-piece" data-friend="somer"><figcaption></figcaption><img src="assets/friends/somer.webp" alt="Somer" width="615" height="700" loading="lazy" decoding="async"></figure>
+      <figure class="friends-piece"><img src="assets/friends/photo-01.webp" alt="Friends photograph 1" width="800" height="600" loading="lazy" decoding="async"></figure>
+      <figure class="friends-piece"><img src="assets/friends/photo-02.webp" alt="Friends photograph 2" width="648" height="365" loading="lazy" decoding="async"></figure>
+      <figure class="friends-piece"><img src="assets/friends/photo-03.webp" alt="Friends photograph 3" width="540" height="540" loading="lazy" decoding="async"></figure>
+      <figure class="friends-piece"><img src="assets/friends/photo-04.webp" alt="Friends photograph 4" width="640" height="480" loading="lazy" decoding="async"></figure>
+      <figure class="friends-piece"><img src="assets/friends/photo-05.webp" alt="Friends photograph 5" width="619" height="472" loading="lazy" decoding="async"></figure>
+      <figure class="friends-piece"><img src="assets/friends/photo-06.webp" alt="Friends photograph 6" width="647" height="484" loading="lazy" decoding="async"></figure>
+      <figure class="friends-piece"><img src="assets/friends/photo-07.webp" alt="Friends photograph 7" width="768" height="1024" loading="lazy" decoding="async"></figure>
+      <figure class="friends-piece"><img src="assets/friends/photo-08.webp" alt="Friends photograph 8" width="720" height="960" loading="lazy" decoding="async"></figure>
+      <figure class="friends-piece"><img src="assets/friends/photo-09.webp" alt="Friends photograph 9" width="365" height="648" loading="lazy" decoding="async"></figure>
+      <figure class="friends-piece"><img src="assets/friends/photo-10.webp" alt="Friends photograph 10" width="682" height="512" loading="lazy" decoding="async"></figure>
+      <figure class="friends-piece"><img src="assets/friends/photo-11.webp" alt="Friends photograph 11" width="648" height="365" loading="lazy" decoding="async"></figure>
+      <figure class="friends-piece"><img src="assets/friends/photo-12.webp" alt="Friends photograph 12" width="720" height="960" loading="lazy" decoding="async"></figure>
+      <figure class="friends-piece"><img src="assets/friends/photo-13.webp" alt="Friends photograph 13" width="600" height="800" loading="lazy" decoding="async"></figure>
+      <figure class="friends-piece"><img src="assets/friends/photo-14.webp" alt="Friends photograph 14" width="512" height="682" loading="lazy" decoding="async"></figure>
+      <figure class="friends-piece"><img src="assets/friends/photo-15.webp" alt="Friends photograph 15" width="480" height="640" loading="lazy" decoding="async"></figure>
+      <figure class="friends-piece"><img src="assets/friends/photo-16.webp" alt="Friends photograph 16" width="512" height="682" loading="lazy" decoding="async"></figure>
+      <figure class="friends-piece"><img src="assets/friends/photo-17.webp" alt="Friends photograph 17" width="600" height="800" loading="lazy" decoding="async"></figure>
+      <figure class="friends-piece"><img src="assets/friends/photo-18.webp" alt="Friends photograph 18" width="512" height="682" loading="lazy" decoding="async"></figure>
+      <figure class="friends-piece"><img src="assets/friends/photo-19.webp" alt="Friends photograph 19" width="540" height="748" loading="lazy" decoding="async"></figure>
+      <figure class="friends-piece"><img src="assets/friends/photo-20.webp" alt="Friends photograph 20" width="648" height="364" loading="lazy" decoding="async"></figure>
+      <figure class="friends-piece"><img src="assets/friends/photo-21.webp" alt="Friends photograph 21" width="648" height="486" loading="lazy" decoding="async"></figure>
+      <figure class="friends-piece"><img src="assets/friends/photo-22.webp" alt="Friends photograph 22" width="800" height="533" loading="lazy" decoding="async"></figure>
+      <figure class="friends-piece"><img src="assets/friends/photo-23.webp" alt="Friends photograph 23" width="512" height="384" loading="lazy" decoding="async"></figure>
+      <figure class="friends-piece"><img src="assets/friends/photo-24.webp" alt="Friends photograph 24" width="1024" height="768" loading="lazy" decoding="async"></figure>
+      <figure class="friends-piece"><img src="assets/friends/photo-25.webp" alt="Friends photograph 25" width="432" height="576" loading="lazy" decoding="async"></figure>
+      <figure class="friends-piece"><img src="assets/friends/photo-26.webp" alt="Friends photograph 26" width="1080" height="1440" loading="lazy" decoding="async"></figure>
+      <figure class="friends-piece"><img src="assets/friends/photo-27.webp" alt="Friends photograph 27" width="1080" height="1440" loading="lazy" decoding="async"></figure>
+      <figure class="friends-piece"><img src="assets/friends/photo-28.webp" alt="Friends photograph 28" width="1080" height="1440" loading="lazy" decoding="async"></figure>
+      <figure class="friends-piece"><img src="assets/friends/photo-29.webp" alt="Friends photograph 29" width="1440" height="1080" loading="lazy" decoding="async"></figure>
+      <figure class="friends-piece"><img src="assets/friends/photo-30.webp" alt="Friends photograph 30" width="1328" height="1440" loading="lazy" decoding="async"></figure>
+      <figure class="friends-piece"><img src="assets/friends/photo-31.webp" alt="Friends photograph 31" width="1080" height="1440" loading="lazy" decoding="async"></figure>
+      <figure class="friends-piece"><img src="assets/friends/photo-32.webp" alt="Friends photograph 32" width="862" height="1187" loading="lazy" decoding="async"></figure>
+      <figure class="friends-piece"><img src="assets/friends/photo-33.webp" alt="Friends photograph 33" width="512" height="249" loading="lazy" decoding="async"></figure>
+      <figure class="friends-piece"><img src="assets/friends/photo-34.webp" alt="Friends photograph 34" width="768" height="1024" loading="lazy" decoding="async"></figure>
+      <figure class="friends-piece"><img src="assets/friends/photo-35.webp" alt="Friends photograph 35" width="1440" height="1440" loading="lazy" decoding="async"></figure>
+      <figure class="friends-piece"><img src="assets/friends/photo-36.webp" alt="Friends photograph 36" width="1080" height="1080" loading="lazy" decoding="async"></figure>
+      <figure class="friends-piece"><img src="assets/friends/photo-37.webp" alt="Friends photograph 37" width="1440" height="1080" loading="lazy" decoding="async"></figure>
+      <figure class="friends-piece"><img src="assets/friends/photo-38.webp" alt="Friends photograph 38" width="1440" height="1080" loading="lazy" decoding="async"></figure>
+      <figure class="friends-piece"><img src="assets/friends/photo-39.webp" alt="Friends photograph 39" width="800" height="600" loading="lazy" decoding="async"></figure>
+      <figure class="friends-piece"><img src="assets/friends/photo-40.webp" alt="Friends photograph 40" width="960" height="1280" loading="lazy" decoding="async"></figure>
+      <figure class="friends-piece"><img src="assets/friends/photo-41.webp" alt="Friends photograph 41" width="1440" height="1080" loading="lazy" decoding="async"></figure>
+      <figure class="friends-piece"><img src="assets/friends/photo-42.webp" alt="Friends photograph 42" width="1440" height="1080" loading="lazy" decoding="async"></figure>
+      <figure class="friends-piece"><img src="assets/friends/photo-43.webp" alt="Friends photograph 43" width="1440" height="1440" loading="lazy" decoding="async"></figure>
+      <figure class="friends-piece"><img src="assets/friends/photo-44.webp" alt="Friends photograph 44" width="768" height="1024" loading="lazy" decoding="async"></figure>
+      <figure class="friends-piece"><img src="assets/friends/photo-45.webp" alt="Friends photograph 45" width="828" height="620" loading="lazy" decoding="async"></figure>
+      <figure class="friends-piece"><img src="assets/friends/photo-46.webp" alt="Friends photograph 46" width="1280" height="960" loading="lazy" decoding="async"></figure>
+      <figure class="friends-piece"><img src="assets/friends/photo-47.webp" alt="Friends photograph 47" width="1440" height="1080" loading="lazy" decoding="async"></figure>
+      <figure class="friends-piece"><img src="assets/friends/photo-48.webp" alt="Friends photograph 48" width="1280" height="960" loading="lazy" decoding="async"></figure>
+      <figure class="friends-piece"><img src="assets/friends/photo-49.webp" alt="Friends photograph 49" width="1280" height="960" loading="lazy" decoding="async"></figure>
+      <figure class="friends-piece"><img src="assets/friends/photo-50.webp" alt="Friends photograph 50" width="1080" height="1440" loading="lazy" decoding="async"></figure>
+      <figure class="friends-piece"><img src="assets/friends/photo-51.webp" alt="Friends photograph 51" width="1440" height="1080" loading="lazy" decoding="async"></figure>
+      <figure class="friends-piece"><img src="assets/friends/photo-52.webp" alt="Friends photograph 52" width="800" height="600" loading="lazy" decoding="async"></figure>
+      <figure class="friends-piece"><img src="assets/friends/photo-53.webp" alt="Friends photograph 53" width="768" height="1024" loading="lazy" decoding="async"></figure>
+      <figure class="friends-piece"><img src="assets/friends/photo-54.webp" alt="Friends photograph 54" width="768" height="1024" loading="lazy" decoding="async"></figure>
+      <figure class="friends-piece"><img src="assets/friends/photo-55.webp" alt="Friends photograph 55" width="286" height="345" loading="lazy" decoding="async"></figure>
+      <figure class="friends-piece"><img src="assets/friends/photo-56.webp" alt="Friends photograph 56" width="800" height="450" loading="lazy" decoding="async"></figure>
+      <figure class="friends-piece"><img src="assets/friends/photo-57.webp" alt="Friends photograph 57" width="338" height="338" loading="lazy" decoding="async"></figure>
+      <figure class="friends-piece"><img src="assets/friends/photo-58.webp" alt="Friends photograph 58" width="577" height="1024" loading="lazy" decoding="async"></figure>
+      <figure class="friends-piece"><img src="assets/friends/photo-59.webp" alt="Friends photograph 59" width="1440" height="1080" loading="lazy" decoding="async"></figure>
+      <figure class="friends-piece"><img src="assets/friends/photo-60.webp" alt="Friends photograph 60" width="1440" height="809" loading="lazy" decoding="async"></figure>
+      <figure class="friends-piece"><img src="assets/friends/photo-61.webp" alt="Friends photograph 61" width="768" height="1024" loading="lazy" decoding="async"></figure>
+    </div>
+  </section>
+  <section id="goodiesGallery" role="dialog" aria-modal="true" aria-label="G's Goodies gallery" hidden>
+    <header class="goodies-bar"><button id="closeGoodies" type="button" aria-label="Close Goodies gallery">×</button></header>
+    <div id="goodiesScroll" tabindex="0" aria-label="Scroll Goodies artwork">
+      <figure class="goodies-piece"><img src="assets/good1.jpg" alt="Goodies artwork 1" loading="lazy" decoding="async"></figure>
+      <figure class="goodies-piece"><video class="goodies-video" aria-label="Goodies video 2" muted loop controls playsinline preload="none" data-src="assets/good2.mp4"></video></figure>
+      <figure class="goodies-piece"><video class="goodies-video" aria-label="Goodies video 3" muted loop controls playsinline preload="none" data-src="assets/good3.mp4"></video></figure>
+      <figure class="goodies-piece"><video class="goodies-video" aria-label="Goodies video 4" muted loop controls playsinline preload="none" data-src="assets/good4.mp4"></video></figure>
+      <figure class="goodies-piece"><video class="goodies-video" aria-label="Goodies video 5" muted loop controls playsinline preload="none" data-src="assets/good5.mp4"></video></figure>
+      <figure class="goodies-piece"><img src="assets/good6.jpg" alt="Goodies artwork 6" loading="lazy" decoding="async"></figure>
+      <figure class="goodies-piece"><img src="assets/good7.jpg" alt="Goodies artwork 7" loading="lazy" decoding="async"></figure>
+      <figure class="goodies-piece"><img src="assets/good8.png" alt="Goodies artwork 8" loading="lazy" decoding="async"></figure>
+      <figure class="goodies-piece"><img src="assets/good9.png" alt="Goodies artwork 9" loading="lazy" decoding="async"></figure>
+      <figure class="goodies-piece"><img src="assets/good10.jpg" alt="Goodies artwork 10" loading="lazy" decoding="async"></figure>
+      <figure class="goodies-piece"><img src="assets/good11.jpg" alt="Goodies artwork 11" loading="lazy" decoding="async"></figure>
+      <figure class="goodies-piece"><video class="goodies-video" aria-label="Goodies video 12" controls playsinline preload="none" data-src="assets/good12.mp4"></video></figure>
+    </div>
+  </section>
+  <section id="portfolioGallery" role="dialog" aria-modal="true" aria-label="Gary's Portfolio gallery" hidden>
+    <header class="portfolio-bar"><button id="closePortfolio" type="button" aria-label="Close Gary's Portfolio">×</button></header>
+    <div id="portfolioScroll" tabindex="0" aria-label="Scroll Gary's portfolio artwork">
+      <figure class="portfolio-piece"><img src="assets/pp1.jpg" alt="Gary portfolio photograph 1" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/pp2.jpg" alt="Gary portfolio photograph 2" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/pp3.jpg" alt="Gary portfolio photograph 3" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/pp4.jpg" alt="Gary portfolio photograph 4" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/pp5.jpg" alt="Gary portfolio photograph 5" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/pp6.jpg" alt="Gary portfolio photograph 6" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/pp7.jpg" alt="Gary portfolio photograph 7" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/pp8.jpg" alt="Gary portfolio photograph 8" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/pp9.jpg" alt="Gary portfolio photograph 9" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/pp10.jpg" alt="Gary portfolio photograph 10" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/pp11.jpg" alt="Gary portfolio photograph 11" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/pp12.jpg" alt="Gary portfolio photograph 12" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/pp13.jpg" alt="Gary portfolio photograph 13" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/pp14.jpg" alt="Gary portfolio photograph 14" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/pp16.jpg" alt="Gary portfolio photograph 16" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/pp17.jpg" alt="Gary portfolio photograph 17" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/pp18.jpg" alt="Gary portfolio photograph 18" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><video class="portfolio-video" muted loop playsinline preload="none" controls aria-label="Gary portfolio video 1" width="1280" height="720" poster="assets/portfolio/video-1.webp" data-src="assets/portfolio/video-1.mp4"></video></figure>
+      <figure class="portfolio-piece"><video class="portfolio-video" muted loop playsinline preload="none" controls aria-label="Gary portfolio video 2" width="720" height="1280" poster="assets/portfolio/video-2.webp" data-src="assets/portfolio/video-2.mp4"></video></figure>
+      <figure class="portfolio-piece"><video class="portfolio-video" muted loop playsinline preload="none" controls aria-label="Gary portfolio video 3" width="720" height="900" poster="assets/portfolio/video-3.webp" data-src="assets/portfolio/video-3.mp4"></video></figure>
+      <figure class="portfolio-piece"><video class="portfolio-video" muted loop playsinline preload="none" controls aria-label="Gary portfolio video 4" width="720" height="720" poster="assets/portfolio/video-4.webp" data-src="assets/portfolio/video-4.mp4"></video></figure>
+      <figure class="portfolio-piece"><video class="portfolio-video" muted loop playsinline preload="none" controls aria-label="Gary portfolio video 5" width="720" height="720" poster="assets/portfolio/video-5.webp" data-src="assets/portfolio/video-5.mp4"></video></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-001.webp" alt="Gary portfolio photograph 19" width="1080" height="1440" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-002.webp" alt="Gary portfolio photograph 20" width="640" height="480" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-003.webp" alt="Gary portfolio photograph 21" width="597" height="597" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-004.webp" alt="Gary portfolio photograph 22" width="498" height="622" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-005.webp" alt="Gary portfolio photograph 23" width="375" height="667" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-006.webp" alt="Gary portfolio photograph 24" width="512" height="682" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-007.webp" alt="Gary portfolio photograph 25" width="625" height="625" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-008.webp" alt="Gary portfolio photograph 26" width="1080" height="1440" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-009.webp" alt="Gary portfolio photograph 27" width="810" height="1440" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-010.webp" alt="Gary portfolio photograph 28" width="810" height="1440" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-011.webp" alt="Gary portfolio photograph 29" width="1080" height="1440" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-012.webp" alt="Gary portfolio photograph 30" width="810" height="1440" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-013.webp" alt="Gary portfolio photograph 31" width="1080" height="1440" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-014.webp" alt="Gary portfolio photograph 32" width="1440" height="1080" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-015.webp" alt="Gary portfolio photograph 33" width="1440" height="1080" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-016.webp" alt="Gary portfolio photograph 34" width="810" height="1440" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-017.webp" alt="Gary portfolio photograph 35" width="810" height="1440" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-018.webp" alt="Gary portfolio photograph 36" width="810" height="1440" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-019.webp" alt="Gary portfolio photograph 37" width="810" height="1440" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-020.webp" alt="Gary portfolio photograph 38" width="1440" height="810" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-021.webp" alt="Gary portfolio photograph 39" width="810" height="1440" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-022.webp" alt="Gary portfolio photograph 40" width="810" height="1440" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-023.webp" alt="Gary portfolio photograph 41" width="810" height="1440" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-024.webp" alt="Gary portfolio photograph 42" width="1440" height="810" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-025.webp" alt="Gary portfolio photograph 43" width="810" height="1440" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-026.webp" alt="Gary portfolio photograph 44" width="810" height="1440" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-027.webp" alt="Gary portfolio photograph 45" width="810" height="1440" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-028.webp" alt="Gary portfolio photograph 46" width="810" height="1440" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-029.webp" alt="Gary portfolio photograph 47" width="1440" height="810" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-030.webp" alt="Gary portfolio photograph 48" width="1071" height="1411" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-031.webp" alt="Gary portfolio photograph 49" width="1440" height="1080" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-032.webp" alt="Gary portfolio photograph 50" width="1080" height="1440" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-033.webp" alt="Gary portfolio photograph 51" width="1440" height="1080" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-034.webp" alt="Gary portfolio photograph 52" width="1440" height="1080" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-035.webp" alt="Gary portfolio photograph 53" width="1440" height="1080" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-036.webp" alt="Gary portfolio photograph 54" width="1080" height="1440" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-037.webp" alt="Gary portfolio photograph 55" width="1080" height="1440" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-038.webp" alt="Gary portfolio photograph 56" width="1080" height="1440" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-039.webp" alt="Gary portfolio photograph 57" width="1080" height="1440" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-040.webp" alt="Gary portfolio photograph 58" width="1440" height="1080" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-041.webp" alt="Gary portfolio photograph 59" width="1440" height="1080" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-042.webp" alt="Gary portfolio photograph 60" width="1080" height="1440" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-043.webp" alt="Gary portfolio photograph 61" width="1080" height="1440" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-044.webp" alt="Gary portfolio photograph 62" width="1080" height="1440" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-045.webp" alt="Gary portfolio photograph 63" width="1129" height="1440" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-046.webp" alt="Gary portfolio photograph 64" width="1440" height="1080" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-047.webp" alt="Gary portfolio photograph 65" width="1080" height="1440" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-048.webp" alt="Gary portfolio photograph 66" width="1440" height="1080" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-049.webp" alt="Gary portfolio photograph 67" width="1080" height="1440" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-050.webp" alt="Gary portfolio photograph 68" width="1080" height="1440" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-051.webp" alt="Gary portfolio photograph 69" width="1080" height="1440" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-052.webp" alt="Gary portfolio photograph 70" width="1080" height="1440" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-053.webp" alt="Gary portfolio photograph 71" width="1080" height="1440" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-054.webp" alt="Gary portfolio photograph 72" width="810" height="1440" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-055.webp" alt="Gary portfolio photograph 73" width="1080" height="1440" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-056.webp" alt="Gary portfolio photograph 74" width="1080" height="1440" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-057.webp" alt="Gary portfolio photograph 75" width="1080" height="1440" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-058.webp" alt="Gary portfolio photograph 76" width="1080" height="1440" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-059.webp" alt="Gary portfolio photograph 77" width="1080" height="1440" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-060.webp" alt="Gary portfolio photograph 78" width="1080" height="1440" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-061.webp" alt="Gary portfolio photograph 79" width="810" height="1440" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-062.webp" alt="Gary portfolio photograph 80" width="1080" height="1440" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-063.webp" alt="Gary portfolio photograph 81" width="1440" height="1080" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-064.webp" alt="Gary portfolio photograph 82" width="1440" height="1080" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-065.webp" alt="Gary portfolio photograph 83" width="1440" height="810" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-066.webp" alt="Gary portfolio photograph 84" width="1440" height="810" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-067.webp" alt="Gary portfolio photograph 85" width="437" height="582" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-068.webp" alt="Gary portfolio photograph 86" width="437" height="582" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-069.webp" alt="Gary portfolio photograph 87" width="437" height="582" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-070.webp" alt="Gary portfolio photograph 88" width="437" height="582" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-071.webp" alt="Gary portfolio photograph 89" width="384" height="512" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-072.webp" alt="Gary portfolio photograph 90" width="512" height="384" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-073.webp" alt="Gary portfolio photograph 91" width="384" height="512" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-074.webp" alt="Gary portfolio photograph 92" width="437" height="582" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-075.webp" alt="Gary portfolio photograph 93" width="384" height="512" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-076.webp" alt="Gary portfolio photograph 94" width="384" height="512" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-077.webp" alt="Gary portfolio photograph 95" width="512" height="384" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-078.webp" alt="Gary portfolio photograph 96" width="437" height="582" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-079.webp" alt="Gary portfolio photograph 97" width="512" height="384" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-080.webp" alt="Gary portfolio photograph 98" width="512" height="384" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-081.webp" alt="Gary portfolio photograph 99" width="512" height="384" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-082.webp" alt="Gary portfolio photograph 100" width="384" height="512" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-083.webp" alt="Gary portfolio photograph 101" width="384" height="512" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-084.webp" alt="Gary portfolio photograph 102" width="384" height="512" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-085.webp" alt="Gary portfolio photograph 103" width="384" height="512" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-086.webp" alt="Gary portfolio photograph 104" width="512" height="384" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-087.webp" alt="Gary portfolio photograph 105" width="384" height="512" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-088.webp" alt="Gary portfolio photograph 106" width="384" height="512" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-089.webp" alt="Gary portfolio photograph 107" width="384" height="512" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-090.webp" alt="Gary portfolio photograph 108" width="512" height="384" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-091.webp" alt="Gary portfolio photograph 109" width="1056" height="816" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-092.webp" alt="Gary portfolio photograph 110" width="384" height="512" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-093.webp" alt="Gary portfolio photograph 111" width="512" height="384" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-094.webp" alt="Gary portfolio photograph 112" width="384" height="512" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-095.webp" alt="Gary portfolio photograph 113" width="384" height="512" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-096.webp" alt="Gary portfolio photograph 114" width="1080" height="1440" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-097.webp" alt="Gary portfolio photograph 115" width="1440" height="810" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-098.webp" alt="Gary portfolio photograph 116" width="1440" height="810" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-099.webp" alt="Gary portfolio photograph 117" width="1440" height="810" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-100.webp" alt="Gary portfolio photograph 118" width="1440" height="810" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-101.webp" alt="Gary portfolio photograph 119" width="1440" height="1137" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-102.webp" alt="Gary portfolio photograph 120" width="1440" height="810" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-103.webp" alt="Gary portfolio photograph 121" width="1440" height="810" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-104.webp" alt="Gary portfolio photograph 122" width="1440" height="810" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-105.webp" alt="Gary portfolio photograph 123" width="810" height="1440" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-106.webp" alt="Gary portfolio photograph 124" width="810" height="1440" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-107.webp" alt="Gary portfolio photograph 125" width="810" height="1440" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-108.webp" alt="Gary portfolio photograph 126" width="810" height="1440" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-109.webp" alt="Gary portfolio photograph 127" width="1440" height="810" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-110.webp" alt="Gary portfolio photograph 128" width="1440" height="1080" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-111.webp" alt="Gary portfolio photograph 129" width="1440" height="1080" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-112.webp" alt="Gary portfolio photograph 130" width="1080" height="1440" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-113.webp" alt="Gary portfolio photograph 131" width="1080" height="1440" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-114.webp" alt="Gary portfolio photograph 132" width="1440" height="1080" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-115.webp" alt="Gary portfolio photograph 133" width="1080" height="1440" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-116.webp" alt="Gary portfolio photograph 134" width="1080" height="1440" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-117.webp" alt="Gary portfolio photograph 135" width="1080" height="1440" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-118.webp" alt="Gary portfolio photograph 136" width="1440" height="1080" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-119.webp" alt="Gary portfolio photograph 137" width="1440" height="1080" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-120.webp" alt="Gary portfolio photograph 138" width="1440" height="1080" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-121.webp" alt="Gary portfolio photograph 139" width="1440" height="1080" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-122.webp" alt="Gary portfolio photograph 140" width="1080" height="1440" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-123.webp" alt="Gary portfolio photograph 141" width="1440" height="1080" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-124.webp" alt="Gary portfolio photograph 142" width="1440" height="1080" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-125.webp" alt="Gary portfolio photograph 143" width="1440" height="1080" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-126.webp" alt="Gary portfolio photograph 144" width="1440" height="1080" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-127.webp" alt="Gary portfolio photograph 145" width="1440" height="1080" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-128.webp" alt="Gary portfolio photograph 146" width="1080" height="1440" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-129.webp" alt="Gary portfolio photograph 147" width="1440" height="1080" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-130.webp" alt="Gary portfolio photograph 148" width="1080" height="1440" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-131.webp" alt="Gary portfolio photograph 149" width="1080" height="1440" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-132.webp" alt="Gary portfolio photograph 150" width="1080" height="1440" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-133.webp" alt="Gary portfolio photograph 151" width="1080" height="1440" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-134.webp" alt="Gary portfolio photograph 152" width="1080" height="1440" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-135.webp" alt="Gary portfolio photograph 153" width="1080" height="1440" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-136.webp" alt="Gary portfolio photograph 154" width="1080" height="1440" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-137.webp" alt="Gary portfolio photograph 155" width="1080" height="1440" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-138.webp" alt="Gary portfolio photograph 156" width="1440" height="1080" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-139.webp" alt="Gary portfolio photograph 157" width="1440" height="1080" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-140.webp" alt="Gary portfolio photograph 158" width="1080" height="1440" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-141.webp" alt="Gary portfolio photograph 159" width="1080" height="1440" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-142.webp" alt="Gary portfolio photograph 160" width="1080" height="1440" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-143.webp" alt="Gary portfolio photograph 161" width="1080" height="1440" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-144.webp" alt="Gary portfolio photograph 162" width="1440" height="881" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-145.webp" alt="Gary portfolio photograph 163" width="1080" height="1440" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-146.webp" alt="Gary portfolio photograph 164" width="1080" height="1440" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-147.webp" alt="Gary portfolio photograph 165" width="1080" height="1440" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-148.webp" alt="Gary portfolio photograph 166" width="1080" height="1440" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-149.webp" alt="Gary portfolio photograph 167" width="809" height="1440" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-150.webp" alt="Gary portfolio photograph 168" width="1080" height="1440" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-151.webp" alt="Gary portfolio photograph 169" width="1011" height="387" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-152.webp" alt="Gary portfolio photograph 170" width="1440" height="809" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-153.webp" alt="Gary portfolio photograph 171" width="1080" height="1440" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-154.webp" alt="Gary portfolio photograph 172" width="1080" height="1440" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-155.webp" alt="Gary portfolio photograph 173" width="1080" height="1440" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-156.webp" alt="Gary portfolio photograph 174" width="1440" height="809" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-157.webp" alt="Gary portfolio photograph 175" width="1080" height="1440" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-158.webp" alt="Gary portfolio photograph 176" width="720" height="720" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-159.webp" alt="Gary portfolio photograph 177" width="1152" height="1440" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-160.webp" alt="Gary portfolio photograph 178" width="1152" height="1440" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-161.webp" alt="Gary portfolio photograph 179" width="320" height="320" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-162.webp" alt="Gary portfolio photograph 180" width="1249" height="1249" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-163.webp" alt="Gary portfolio photograph 181" width="1440" height="1440" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-164.webp" alt="Gary portfolio photograph 182" width="1440" height="1440" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-165.webp" alt="Gary portfolio photograph 183" width="1440" height="1440" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-166.webp" alt="Gary portfolio photograph 184" width="1440" height="1440" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-167.webp" alt="Gary portfolio photograph 185" width="1080" height="1080" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-168.webp" alt="Gary portfolio photograph 186" width="1440" height="810" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-169.webp" alt="Gary portfolio photograph 187" width="1080" height="1440" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-170.webp" alt="Gary portfolio photograph 188" width="1080" height="1440" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-171.webp" alt="Gary portfolio photograph 189" width="360" height="480" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-172.webp" alt="Gary portfolio photograph 190" width="720" height="960" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-173.webp" alt="Gary portfolio photograph 191" width="960" height="1280" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-174.webp" alt="Gary portfolio photograph 192" width="1440" height="1080" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-175.webp" alt="Gary portfolio photograph 193" width="1080" height="1440" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-176.webp" alt="Gary portfolio photograph 194" width="1440" height="810" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-177.webp" alt="Gary portfolio photograph 195" width="810" height="1440" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-178.webp" alt="Gary portfolio photograph 196" width="1440" height="810" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-179.webp" alt="Gary portfolio photograph 197" width="1440" height="810" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-180.webp" alt="Gary portfolio photograph 198" width="1068" height="1440" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-181.webp" alt="Gary portfolio photograph 199" width="759" height="1146" loading="lazy" decoding="async"></figure>
+      <figure class="portfolio-piece"><img src="assets/portfolio/photo-182.webp" alt="Gary portfolio photograph 200" width="1029" height="1412" loading="lazy" decoding="async"></figure>
+    </div>
+  </section>
+  <section id="headDressGallery" role="dialog" aria-modal="true" aria-label="Head Dress gallery" hidden>
+    <header class="head-dress-bar">
+      
+      <button id="closeHeadDress" type="button" aria-label="Close Head Dress gallery">×</button>
+    </header>
+    <div id="headDressScroll" tabindex="0" aria-label="Scroll Head Dress artwork">
+      <figure class="head-dress-piece">
+        <video class="head-dress-video" muted loop playsinline preload="none" controls aria-label="Head Dress video 1" data-src="assets/hd1.mp4"></video>
+        
+      </figure>
+      <figure class="head-dress-piece">
+        <video class="head-dress-video" muted loop playsinline preload="none" controls aria-label="Head Dress video 2" data-src="assets/hd2.mp4"></video>
+        
+      </figure>
+      <figure class="head-dress-piece">
+        <video class="head-dress-video" muted loop playsinline preload="none" controls aria-label="Head Dress video 3" data-src="assets/hd3.mp4"></video>
+        
+      </figure>
+      <figure class="head-dress-piece">
+        <video class="head-dress-video" muted loop playsinline preload="none" controls aria-label="Head Dress video 4" data-src="assets/hd4.mp4"></video>
+        
+      </figure>
+      <figure class="head-dress-piece">
+        <video class="head-dress-video" muted loop playsinline preload="none" controls aria-label="Head Dress video 5" width="1280" height="720" poster="assets/headdress/video-1.webp" data-src="assets/headdress/video-1.mp4"></video>
+      </figure>
+      <figure class="head-dress-piece">
+        <video class="head-dress-video" muted loop playsinline preload="none" controls aria-label="Head Dress video 6" width="1280" height="720" poster="assets/headdress/video-2.webp" data-src="assets/headdress/video-2.mp4"></video>
+      </figure>
+      <figure class="head-dress-piece">
+        <video class="head-dress-video" muted loop playsinline preload="none" controls aria-label="Head Dress video 7" width="1280" height="720" poster="assets/headdress/video-3.webp" data-src="assets/headdress/video-3.mp4"></video>
+      </figure>
+      <figure class="head-dress-piece">
+        <video class="head-dress-video" muted loop playsinline preload="none" controls aria-label="Head Dress video 8" width="1280" height="720" poster="assets/headdress/video-4.webp" data-src="assets/headdress/video-4.mp4"></video>
+      </figure>
+      <figure class="head-dress-piece">
+        <img src="assets/hdp1.jpg" alt="Head Dress photograph 1" loading="lazy" decoding="async">
+        
+      </figure>
+      <figure class="head-dress-piece">
+        <img src="assets/hdp2.jpg" alt="Head Dress photograph 2" loading="lazy" decoding="async">
+        
+      </figure>
+      <figure class="head-dress-piece">
+        <img src="assets/hdp3.jpg" alt="Head Dress photograph 3" loading="lazy" decoding="async">
+        
+      </figure>
+      <figure class="head-dress-piece">
+        <img src="assets/hdp4.jpg" alt="Head Dress photograph 4" loading="lazy" decoding="async">
+        
+      </figure>
+      <figure class="head-dress-piece">
+        <img src="assets/hdp5.jpg" alt="Head Dress photograph 5" loading="lazy" decoding="async">
+        
+      </figure>
+      <figure class="head-dress-piece">
+        <img src="assets/hdp6.jpg" alt="Head Dress photograph 6" loading="lazy" decoding="async">
+        
+      </figure>
+      <figure class="head-dress-piece">
+        <img src="assets/hdp7.jpg" alt="Head Dress photograph 7" loading="lazy" decoding="async">
+        
+      </figure>
+      <figure class="head-dress-piece">
+        <img src="assets/hdp8.jpg" alt="Head Dress photograph 8" loading="lazy" decoding="async">
+        
+      </figure>
+      <figure class="head-dress-piece">
+        <img src="assets/headdress/photo-09.webp" alt="Head Dress photograph 9" width="800" height="600" loading="lazy" decoding="async">
+      </figure>
+      <figure class="head-dress-piece">
+        <img src="assets/headdress/photo-10.webp" alt="Head Dress photograph 10" width="600" height="800" loading="lazy" decoding="async">
+      </figure>
+      <figure class="head-dress-piece">
+        <img src="assets/headdress/photo-11.webp" alt="Head Dress photograph 11" width="600" height="800" loading="lazy" decoding="async">
+      </figure>
+      <figure class="head-dress-piece">
+        <img src="assets/headdress/photo-12.webp" alt="Head Dress photograph 12" width="345" height="748" loading="lazy" decoding="async">
+      </figure>
+      <figure class="head-dress-piece">
+        <img src="assets/headdress/photo-13.webp" alt="Head Dress photograph 13" width="288" height="624" loading="lazy" decoding="async">
+      </figure>
+      <figure class="head-dress-piece">
+        <img src="assets/headdress/photo-14.webp" alt="Head Dress photograph 14" width="304" height="540" loading="lazy" decoding="async">
+      </figure>
+      <figure class="head-dress-piece">
+        <img src="assets/headdress/photo-15.webp" alt="Head Dress photograph 15" width="512" height="384" loading="lazy" decoding="async">
+      </figure>
+      <figure class="head-dress-piece">
+        <img src="assets/headdress/photo-16.webp" alt="Head Dress photograph 16" width="384" height="512" loading="lazy" decoding="async">
+      </figure>
+      <figure class="head-dress-piece">
+        <img src="assets/headdress/photo-17.webp" alt="Head Dress photograph 17" width="426" height="564" loading="lazy" decoding="async">
+      </figure>
+      <figure class="head-dress-piece">
+        <img src="assets/headdress/photo-18.webp" alt="Head Dress photograph 18" width="384" height="512" loading="lazy" decoding="async">
+      </figure>
+      <figure class="head-dress-piece">
+        <img src="assets/headdress/photo-19.webp" alt="Head Dress photograph 19" width="384" height="512" loading="lazy" decoding="async">
+      </figure>
+      <figure class="head-dress-piece">
+        <img src="assets/headdress/photo-20.webp" alt="Head Dress photograph 20" width="576" height="432" loading="lazy" decoding="async">
+      </figure>
+      <figure class="head-dress-piece">
+        <img src="assets/headdress/photo-21.webp" alt="Head Dress photograph 21" width="540" height="299" loading="lazy" decoding="async">
+      </figure>
+      <figure class="head-dress-piece">
+        <img src="assets/headdress/photo-22.webp" alt="Head Dress photograph 22" width="1080" height="1440" loading="lazy" decoding="async">
+      </figure>
+      <figure class="head-dress-piece">
+        <img src="assets/headdress/photo-23.webp" alt="Head Dress photograph 23" width="1080" height="1440" loading="lazy" decoding="async">
+      </figure>
+      <figure class="head-dress-piece">
+        <img src="assets/headdress/photo-24.webp" alt="Head Dress photograph 24" width="1440" height="1080" loading="lazy" decoding="async">
+      </figure>
+      <figure class="head-dress-piece">
+        <img src="assets/headdress/photo-25.webp" alt="Head Dress photograph 25" width="1440" height="1080" loading="lazy" decoding="async">
+      </figure>
+      <figure class="head-dress-piece">
+        <img src="assets/headdress/photo-26.webp" alt="Head Dress photograph 26" width="1080" height="1440" loading="lazy" decoding="async">
+      </figure>
+      <figure class="head-dress-piece">
+        <img src="assets/headdress/photo-27.webp" alt="Head Dress photograph 27" width="918" height="1440" loading="lazy" decoding="async">
+      </figure>
+      <figure class="head-dress-piece">
+        <img src="assets/headdress/photo-28.webp" alt="Head Dress photograph 28" width="1080" height="1440" loading="lazy" decoding="async">
+      </figure>
+      <figure class="head-dress-piece">
+        <img src="assets/headdress/photo-29.webp" alt="Head Dress photograph 29" width="1440" height="1080" loading="lazy" decoding="async">
+      </figure>
+      <figure class="head-dress-piece">
+        <img src="assets/headdress/photo-30.webp" alt="Head Dress photograph 30" width="1440" height="1080" loading="lazy" decoding="async">
+      </figure>
+      <figure class="head-dress-piece">
+        <img src="assets/headdress/photo-31.webp" alt="Head Dress photograph 31" width="1440" height="1080" loading="lazy" decoding="async">
+      </figure>
+      <figure class="head-dress-piece">
+        <img src="assets/headdress/photo-32.webp" alt="Head Dress photograph 32" width="1080" height="1440" loading="lazy" decoding="async">
+      </figure>
+      <figure class="head-dress-piece">
+        <img src="assets/headdress/photo-33.webp" alt="Head Dress photograph 33" width="1080" height="1440" loading="lazy" decoding="async">
+      </figure>
+      <figure class="head-dress-piece">
+        <img src="assets/headdress/photo-34.webp" alt="Head Dress photograph 34" width="1080" height="1440" loading="lazy" decoding="async">
+      </figure>
+      <figure class="head-dress-piece">
+        <img src="assets/headdress/photo-35.webp" alt="Head Dress photograph 35" width="756" height="1008" loading="lazy" decoding="async">
+      </figure>
+      <figure class="head-dress-piece">
+        <img src="assets/headdress/photo-36.webp" alt="Head Dress photograph 36" width="768" height="1024" loading="lazy" decoding="async">
+      </figure>
+      <figure class="head-dress-piece">
+        <img src="assets/headdress/photo-37.webp" alt="Head Dress photograph 37" width="851" height="1128" loading="lazy" decoding="async">
+      </figure>
+    </div>
+  </section>
+  <!-- Populate these independent channel-content containers in future updates. -->
+  <section id="bootsSection" class="channel-section" role="dialog" aria-modal="true" aria-labelledby="bootsHeading" hidden>
+    <header class="channel-section-bar"><h2 id="bootsHeading">Boots</h2><button class="channel-close" type="button" aria-label="Close Boots">×</button></header>
+    <div class="channel-content" id="bootsContent" tabindex="0" aria-label="Scroll Boots gallery">
+      <figure class="channel-piece"><img src="assets/channels/boots/photo-01.webp" alt="Boots photograph 1" width="539" height="778" loading="lazy" decoding="async"></figure>
+      <figure class="channel-piece"><img src="assets/channels/boots/photo-02.webp" alt="Boots photograph 2" width="540" height="304" loading="lazy" decoding="async"></figure>
+    </div>
+  </section>
+  <section id="extraSection" class="channel-section" role="dialog" aria-modal="true" aria-labelledby="extraHeading" hidden>
+    <header class="channel-section-bar"><h2 id="extraHeading">Extra</h2><button class="channel-close" type="button" aria-label="Close Extra">×</button></header>
+    <div class="channel-content" id="extraContent" tabindex="0" aria-label="Scroll Extra gallery">
+      <figure class="channel-piece"><video class="channel-video" muted loop playsinline preload="none" controls aria-label="Extra video 1" width="320" height="240" poster="assets/channels/extra/video-1.webp" data-src="assets/channels/extra/video-1.mp4"></video></figure>
+      <figure class="channel-piece"><img src="assets/channels/extra/photo-01.webp" alt="Extra photograph 1" width="540" height="540" loading="lazy" decoding="async"></figure>
+      <figure class="channel-piece"><img src="assets/channels/extra/photo-02.webp" alt="Extra photograph 2" width="498" height="622" loading="lazy" decoding="async"></figure>
+      <figure class="channel-piece"><img src="assets/channels/extra/photo-03.webp" alt="Extra photograph 3" width="384" height="512" loading="lazy" decoding="async"></figure>
+      <figure class="channel-piece"><img src="assets/channels/extra/photo-04.webp" alt="Extra photograph 4" width="1080" height="1440" loading="lazy" decoding="async"></figure>
+      <figure class="channel-piece"><img src="assets/channels/extra/photo-05.webp" alt="Extra photograph 5" width="1440" height="1080" loading="lazy" decoding="async"></figure>
+    </div>
+  </section>
+  <section id="roundhouseSection" class="channel-section" role="dialog" aria-modal="true" aria-labelledby="roundhouseHeading" hidden>
+    <header class="channel-section-bar"><h2 id="roundhouseHeading">Roundhouse</h2><button class="channel-close" type="button" aria-label="Close Roundhouse">×</button></header>
+    <div class="channel-content" id="roundhouseContent" tabindex="0" aria-label="Scroll Roundhouse gallery">
+      <figure class="channel-piece"><video class="channel-video" muted loop playsinline preload="none" controls aria-label="Roundhouse video 1" width="720" height="1280" poster="assets/channels/roundhouse/video-1.webp" data-src="assets/channels/roundhouse/video-1.mp4"></video></figure>
+      <figure class="channel-piece"><video class="channel-video" muted loop playsinline preload="none" controls aria-label="Roundhouse video 2" width="720" height="1280" poster="assets/channels/roundhouse/video-2.webp" data-src="assets/channels/roundhouse/video-2.mp4"></video></figure>
+      <figure class="channel-piece"><video class="channel-video" muted loop playsinline preload="none" controls aria-label="Roundhouse video 3" width="720" height="720" poster="assets/channels/roundhouse/video-3.webp" data-src="assets/channels/roundhouse/video-3.mp4"></video></figure>
+      <figure class="channel-piece"><img src="assets/channels/roundhouse/photo-01.webp" alt="Roundhouse photograph 1" width="480" height="640" loading="lazy" decoding="async"></figure>
+      <figure class="channel-piece"><img src="assets/channels/roundhouse/photo-02.webp" alt="Roundhouse photograph 2" width="370" height="800" loading="lazy" decoding="async"></figure>
+      <figure class="channel-piece"><img src="assets/channels/roundhouse/photo-03.webp" alt="Roundhouse photograph 3" width="1080" height="1440" loading="lazy" decoding="async"></figure>
+      <figure class="channel-piece"><img src="assets/channels/roundhouse/photo-04.webp" alt="Roundhouse photograph 4" width="960" height="960" loading="lazy" decoding="async"></figure>
+      <figure class="channel-piece"><img src="assets/channels/roundhouse/photo-05.webp" alt="Roundhouse photograph 5" width="1080" height="1440" loading="lazy" decoding="async"></figure>
+      <figure class="channel-piece"><img src="assets/channels/roundhouse/photo-06.webp" alt="Roundhouse photograph 6" width="1024" height="768" loading="lazy" decoding="async"></figure>
+    </div>
+  </section>
+  <script>
+
+    let active = false;
+    const enterGate = document.getElementById("enterGate");
+    const enterButton = document.getElementById("enterButton");
+
+    enterButton.addEventListener("click", () => {
+      /* remove enter overlay */
+      enterGate.style.opacity = "0";
+      setTimeout(() => enterGate.remove(), 1000);
+    });
+
+    /* Hover overlays for the two flowers. The flower GIF restarts on entry;
+       the overlay is removed on exit so its animation unloads. */
+    function attachFlowerOverlay(buttonId, gifPath, overlayClass) {
+      const flowerButton = document.getElementById(buttonId);
+      if (!flowerButton) return;
+
+      let overlay = null;
+
+      function restartFlowerGif() {
+        const flowerGif = flowerButton.querySelector("img");
+        if (!flowerGif) return;
+        const originalSrc = flowerGif.src;
+        flowerGif.src = "";
+        flowerGif.src = originalSrc;
+      }
+
+      function showOverlay() {
+        if (overlay) return;
+        overlay = document.createElement("img");
+        overlay.src = gifPath;
+        overlay.alt = "";
+        overlay.className = `flower-hover-overlay ${overlayClass}`;
+        overlay.setAttribute("aria-hidden", "true");
+        flowerButton.appendChild(overlay);
+      }
+
+      function removeOverlay() {
+        if (!overlay) return;
+        overlay.removeAttribute("src");
+        overlay.remove();
+        overlay = null;
+      }
+
+      flowerButton.addEventListener("pointerenter", (event) => {
+        if (event.pointerType === "mouse") {
+          restartFlowerGif();
+          showOverlay();
+        }
+      });
+      flowerButton.addEventListener("pointerleave", (event) => {
+        if (event.pointerType === "mouse") removeOverlay();
+      });
+      flowerButton.addEventListener("pointerdown", (event) => {
+        if (event.pointerType !== "mouse") {
+          restartFlowerGif();
+          showOverlay();
+        }
+      });
+      ["pointerup", "pointercancel"].forEach((eventName) => {
+        flowerButton.addEventListener(eventName, (event) => {
+          if (event.pointerType !== "mouse") removeOverlay();
+        });
+      });
+      window.addEventListener("blur", removeOverlay);
+    }
+
+    attachFlowerOverlay("fl1", "assets/head.gif", "flower-hover-overlay--head");
+    attachFlowerOverlay("fl2", "assets/gfolio.gif", "flower-hover-overlay--gfolio");
+    attachFlowerOverlay("fl3", "assets/gathering.gif", "flower-hover-overlay--gathering");
+    attachFlowerOverlay("fl4", "assets/goodies.gif", "flower-hover-overlay--goodies");
+
+    // Click the displayed record to advance; after the final song return to default.
+    // The default image is silent, and each selected record plays its own audio.
+    const recordToggle = document.getElementById("recordToggle");
+    const recordDisc = document.getElementById("recordDisc");
+    const recordTitleGif = document.getElementById("recordTitleGif");
+    const recordAudio = document.getElementById("recordAudio");
+    const recordTracks = [
+      { title: "Hero", disc: "record6.gif", gif: "herotitle.gif", audio: "hero.mp3" },
+      { title: "Prison", disc: "record8.gif", gif: "prison.gif", audio: "prison.mp3" },
+      { title: "Hard Livin'", disc: "record2.gif", gif: "hardlivin.gif", audio: "hardlivin.mp3" },
+      { title: "Don't Come", disc: "record3.gif", gif: "dontcome.gif", audio: "dontcome.mp3" },
+      { title: "Move to LA", disc: "record4.gif", gif: "move.gif", audio: "movetola.mp3" },
+      { title: "Outlaw Man", disc: "record5.gif", gif: "outlaw.gif", audio: "outlawman.mp3" },
+      { title: "Outside of Time", disc: "record6.gif", gif: "outside.gif", audio: "outside.mp3" },
+      { title: "Christmas", disc: "record2.gif", gif: "xmas.gif", audio: "xmas.mp3" },
+      { title: "Maria Balloon", disc: "record7.gif", gif: "maria.gif", audio: "maria.mp3" },
+      { title: "Rainbow of Fire", disc: "record8.gif", gif: "rainbow.gif", audio: "rainbow.mp3" },
+      { title: "Cruz de Olvido", disc: "record2.gif", gif: "songs/cruz.gif", audio: "songs/cruz.mp3" },
+      { title: "American Cuisine", disc: "record3.gif", gif: "songs/cuisine.gif", audio: "songs/cuisine.mp3" },
+      { title: "Mesa Man", disc: "record4.gif", gif: "songs/mesa.gif", audio: "songs/mesa.mp3" },
+      { title: "Minor Super", disc: "record5.gif", gif: "songs/minor.gif", audio: "songs/minor.mp3" },
+      { title: "Questions and Memories", disc: "record6.gif", gif: "songs/questmem.gif", audio: "songs/questmem.mp3" },
+      { title: "River of Light", disc: "record7.gif", gif: "songs/riverlite.gif", audio: "songs/riverlite.mp3" },
+      { title: "Loneliest Sailor", disc: "record8.gif", gif: "songs/sailor.gif", audio: "songs/sailor.mp3" },
+      { title: "Saltmine Blues", disc: "record2.gif", gif: "songs/saltmine.gif", audio: "songs/saltmine.mp3" },
+      { title: "Sketches.Letters", disc: "record3.gif", gif: "songs/sketches.gif", audio: "songs/sketches.mp3" },
+      { title: "Holographic Warrior", disc: "record4.gif", gif: "songs/warrior.gif", audio: "songs/warrior.mp3" }
+    ];
+    let currentRecordIndex = -1; // -1 is the silent default record.
+
+    function showRecord(index) {
+      recordAudio.pause();
+      recordAudio.removeAttribute("src");
+      recordAudio.load();
+      currentRecordIndex = index;
+      if (index === -1) {
+        recordDisc.src = "assets/record1.png";
+        recordDisc.alt = "Default record";
+        recordTitleGif.hidden = true;
+        recordTitleGif.removeAttribute("src");
+        recordToggle.setAttribute("aria-label", "Play first record");
+        return;
+      }
+      const track = recordTracks[index];
+      recordDisc.src = "assets/" + track.disc;
+      recordDisc.alt = track.title + " record";
+      recordTitleGif.src = "assets/" + track.gif;
+      recordTitleGif.hidden = false;
+      recordToggle.setAttribute("aria-label", track.title + "; click for next record");
+      recordAudio.src = "assets/" + track.audio;
+      recordAudio.load();
+      const request = recordAudio.play();
+      if (request && typeof request.catch === "function") {
+        request.catch(error => console.warn("Audio playback unavailable:", error));
+      }
+    }
+
+    recordToggle.addEventListener("click", () => {
+      const next = currentRecordIndex + 1;
+      showRecord(next >= recordTracks.length ? -1 : next);
+    });
+
+
+    // Head Dress opens from #fl1; videos are requested only near the viewport.
+    const headDressGallery = document.getElementById("headDressGallery");
+    const headDressScroll = document.getElementById("headDressScroll");
+    const closeHeadDress = document.getElementById("closeHeadDress");
+    const headDressVideos = [...headDressGallery.querySelectorAll(".head-dress-video")];
+    let headDressObserver = null;
+    let headDressPreviousFocus = null;
+
+    function pauseHeadDressVideos() {
+      headDressVideos.forEach(video => video.pause());
+    }
+    function openHeadDressGallery() {
+      headDressPreviousFocus = document.activeElement;
+      headDressGallery.hidden = false;
+      document.body.classList.add("head-dress-open");
+      headDressScroll.scrollTop = 0;
+      if (headDressObserver) headDressObserver.disconnect();
+      headDressObserver = new IntersectionObserver(entries => {
+        entries.forEach(({target: video, isIntersecting, intersectionRatio}) => {
+          if (isIntersecting && intersectionRatio >= 0.45) {
+            if (!video.getAttribute("src")) {
+              video.src = video.dataset.src;
+              video.load();
+            }
+            const playback = video.play();
+            if (playback && playback.catch) playback.catch(() => {});
+          } else {
+            video.pause();
+          }
+        });
+      }, {root: headDressScroll, threshold: [0, 0.45, 0.75]});
+      headDressVideos.forEach(video => headDressObserver.observe(video));
+      closeHeadDress.focus();
+    }
+    function closeHeadDressGallery() {
+      pauseHeadDressVideos();
+      if (headDressObserver) { headDressObserver.disconnect(); headDressObserver = null; }
+      headDressGallery.hidden = true;
+      document.body.classList.remove("head-dress-open");
+      if (headDressPreviousFocus && headDressPreviousFocus.focus) headDressPreviousFocus.focus();
+    }
+    document.getElementById("fl1").addEventListener("click", openHeadDressGallery);
+    closeHeadDress.addEventListener("click", closeHeadDressGallery);
+    document.addEventListener("keydown", event => {
+      if (!headDressGallery.hidden && event.key === "Escape") closeHeadDressGallery();
+      if (!headDressGallery.hidden && event.key === "Tab") {
+        // Keep keyboard focus within the modal while it is open.
+        const focusables = [closeHeadDress, headDressScroll, ...headDressVideos];
+        const current = focusables.indexOf(document.activeElement);
+        if (event.shiftKey && current <= 0) { event.preventDefault(); focusables[focusables.length - 1].focus(); }
+        else if (!event.shiftKey && current === focusables.length - 1) { event.preventDefault(); closeHeadDress.focus(); }
+      }
+    });
+
+    // Gary's Portfolio: images and videos load lazily; clips are muted by default.
+    const portfolioGallery = document.getElementById("portfolioGallery");
+    const portfolioScroll = document.getElementById("portfolioScroll");
+    const closePortfolio = document.getElementById("closePortfolio");
+    const portfolioVideos = [...portfolioGallery.querySelectorAll(".portfolio-video")];
+    let portfolioObserver = null;
+    let portfolioPreviousFocus = null;
+    function openPortfolioGallery() {
+      portfolioPreviousFocus = document.activeElement;
+      portfolioGallery.hidden = false;
+      document.body.classList.add("portfolio-open");
+      portfolioScroll.scrollTop = 0;
+      if (portfolioObserver) portfolioObserver.disconnect();
+      portfolioObserver = new IntersectionObserver(entries => {
+        if (portfolioGallery.hidden) return;
+        entries.forEach(({target: video, isIntersecting, intersectionRatio}) => {
+          if (isIntersecting && intersectionRatio >= 0.45) {
+            if (!video.getAttribute("src")) { video.src = video.dataset.src; video.load(); }
+            const playback = video.play();
+            if (playback && playback.catch) playback.catch(() => {});
+          } else { video.pause(); }
+        });
+      }, {root: portfolioScroll, threshold: [0, 0.45, 0.75]});
+      portfolioVideos.forEach(video => portfolioObserver.observe(video));
+      closePortfolio.focus();
+    }
+    function closePortfolioGallery() {
+      if (portfolioObserver) { portfolioObserver.disconnect(); portfolioObserver = null; }
+      portfolioVideos.forEach(video => video.pause());
+      portfolioGallery.hidden = true;
+      document.body.classList.remove("portfolio-open");
+      if (portfolioPreviousFocus && portfolioPreviousFocus.focus) portfolioPreviousFocus.focus();
+    }
+    document.getElementById("fl2").addEventListener("click", openPortfolioGallery);
+    closePortfolio.addEventListener("click", closePortfolioGallery);
+    document.addEventListener("keydown", event => {
+      if (portfolioGallery.hidden) return;
+      if (event.key === "Escape") { closePortfolioGallery(); return; }
+      if (event.key === "Tab") {
+        const focusables = [closePortfolio, portfolioScroll, ...portfolioVideos];
+        const current = focusables.indexOf(document.activeElement);
+        if (event.shiftKey && current <= 0) { event.preventDefault(); focusables[focusables.length - 1].focus(); }
+        else if (!event.shiftKey && current === focusables.length - 1) { event.preventDefault(); closePortfolio.focus(); }
+      }
+    });
+
+    // Friends: photos load lazily; the record player's music is untouched.
+    const friendsGallery = document.getElementById("friendsGallery");
+    const friendsScroll = document.getElementById("friendsScroll");
+    const closeFriends = document.getElementById("closeFriends");
+    let friendsPreviousFocus = null;
+    function openFriendsGallery() {
+      friendsPreviousFocus = document.activeElement;
+      friendsGallery.hidden = false;
+      document.body.classList.add("friends-open");
+      friendsScroll.scrollTop = 0;
+      closeFriends.focus();
+    }
+    function closeFriendsGallery() {
+      friendsGallery.hidden = true;
+      document.body.classList.remove("friends-open");
+      if (friendsPreviousFocus && friendsPreviousFocus.focus) friendsPreviousFocus.focus();
+    }
+    document.getElementById("fl3").addEventListener("click", openFriendsGallery);
+    closeFriends.addEventListener("click", closeFriendsGallery);
+    document.addEventListener("keydown", event => {
+      if (friendsGallery.hidden) return;
+      if (event.key === "Escape") { closeFriendsGallery(); return; }
+      if (event.key === "Tab") {
+        const focusables = [closeFriends, friendsScroll];
+        const current = focusables.indexOf(document.activeElement);
+        if (event.shiftKey && current <= 0) { event.preventDefault(); friendsScroll.focus(); }
+        else if (!event.shiftKey && current === focusables.length - 1) { event.preventDefault(); closeFriends.focus(); }
+      }
+    });
+
+    // Goodies videos are lazy-loaded; only the visible video plays.
+    // good12 has sound. Its playback temporarily pauses (not resets) record audio.
+    const goodiesGallery = document.getElementById("goodiesGallery");
+    const goodiesScroll = document.getElementById("goodiesScroll");
+    const closeGoodies = document.getElementById("closeGoodies");
+    const goodiesVideos = [...goodiesGallery.querySelectorAll(".goodies-video")];
+    const good12 = goodiesGallery.querySelector('[data-src="assets/good12.mp4"]');
+    let goodiesObserver = null;
+    let goodiesPreviousFocus = null;
+    let resumeRecordAfterGood12 = false;
+    let pausedRecordSource = null;
+
+    function restoreGoodiesRecord() {
+      if (!resumeRecordAfterGood12) return;
+      resumeRecordAfterGood12 = false;
+      if (recordAudio.getAttribute("src") === pausedRecordSource && recordAudio.paused) {
+        const playback = recordAudio.play();
+        if (playback && playback.catch) playback.catch(() => {});
+      }
+      pausedRecordSource = null;
+    }
+    good12.addEventListener("play", () => {
+      if (!recordAudio.paused) {
+        resumeRecordAfterGood12 = true;
+        pausedRecordSource = recordAudio.getAttribute("src");
+        recordAudio.pause();
+      }
+    });
+    good12.addEventListener("pause", restoreGoodiesRecord);
+    good12.addEventListener("ended", restoreGoodiesRecord);
+
+    function openGoodiesGallery() {
+      goodiesPreviousFocus = document.activeElement;
+      goodiesGallery.hidden = false;
+      document.body.classList.add("goodies-open");
+      goodiesScroll.scrollTop = 0;
+      if (goodiesObserver) goodiesObserver.disconnect();
+      goodiesObserver = new IntersectionObserver(entries => {
+        entries.forEach(({target: video, isIntersecting, intersectionRatio}) => {
+          if (isIntersecting && intersectionRatio >= 0.45) {
+            if (!video.getAttribute("src")) { video.src = video.dataset.src; video.load(); }
+            // Browsers can block unmuted autoplay: good12 always has a Play control.
+            const playback = video.play();
+            if (playback && playback.catch) playback.catch(() => {});
+          } else {
+            video.pause();
+          }
+        });
+      }, {root: goodiesScroll, threshold: [0, 0.45, 0.75]});
+      goodiesVideos.forEach(video => goodiesObserver.observe(video));
+      closeGoodies.focus();
+    }
+    function closeGoodiesGallery() {
+      goodiesVideos.forEach(video => video.pause());
+      restoreGoodiesRecord();
+      if (goodiesObserver) { goodiesObserver.disconnect(); goodiesObserver = null; }
+      goodiesGallery.hidden = true;
+      document.body.classList.remove("goodies-open");
+      if (goodiesPreviousFocus && goodiesPreviousFocus.focus) goodiesPreviousFocus.focus();
+    }
+    document.getElementById("fl4").addEventListener("click", openGoodiesGallery);
+    closeGoodies.addEventListener("click", closeGoodiesGallery);
+    document.addEventListener("keydown", event => {
+      if (goodiesGallery.hidden) return;
+      if (event.key === "Escape") { closeGoodiesGallery(); return; }
+      if (event.key === "Tab") {
+        const focusables = [closeGoodies, goodiesScroll, ...goodiesVideos];
+        const current = focusables.indexOf(document.activeElement);
+        if (event.shiftKey && current <= 0) { event.preventDefault(); focusables[focusables.length - 1].focus(); }
+        else if (!event.shiftKey && current === focusables.length - 1) { event.preventDefault(); closeGoodies.focus(); }
+      }
+    });
+
+    // Channels: independent of the flower overlays and record player.
+    const channelsNav = document.getElementById("channelsNav");
+    const tvIcon = document.getElementById("tvIcon");
+    const channelLinks = document.getElementById("channelLinks");
+    const channelButtons = [...channelLinks.querySelectorAll(".channel-icon")];
+    const channelHome = document.getElementById("flower-home");
+    let channelAnimation = null;
+    let channelsPinned = false;
+    let channelHoverTimer = null;
+    let currentChannelSection = null;
+    let channelTrigger = null;
+    let channelVideoObserver = null;
+
+    // Keep channel videos consistent with the existing Head Dress/Portfolio playback.
+    function startChannelMedia(section) {
+      const scroll = section.querySelector(".channel-content");
+      scroll.scrollTop = 0;
+      const videos = [...section.querySelectorAll(".channel-video")];
+      if (!videos.length) return;
+      channelVideoObserver = new IntersectionObserver(entries => {
+        if (currentChannelSection !== section) return;
+        entries.forEach(({target: video, isIntersecting, intersectionRatio}) => {
+          if (isIntersecting && intersectionRatio >= 0.45) {
+            if (!video.getAttribute("src")) { video.src = video.dataset.src; video.load(); }
+            const playback = video.play();
+            if (playback && playback.catch) playback.catch(() => {});
+          } else { video.pause(); }
+        });
+      }, {root: scroll, threshold: [0, 0.45, 0.75]});
+      videos.forEach(video => channelVideoObserver.observe(video));
+    }
+    function stopChannelMedia(section) {
+      if (channelVideoObserver) { channelVideoObserver.disconnect(); channelVideoObserver = null; }
+      section.querySelectorAll(".channel-video").forEach(video => video.pause());
+    }
+
+    function showChannels(pin = false) {
+      clearTimeout(channelHoverTimer);
+      if (currentChannelSection) return;
+      if (pin) channelsPinned = true;
+      channelsNav.classList.toggle("is-pinned", channelsPinned);
+      if (!channelLinks.hidden) return;
+      channelLinks.hidden = false;
+      channelsNav.classList.add("is-open");
+      tvIcon.setAttribute("aria-expanded", "true");
+      // Re-insert the title GIF on each new activation.
+      channelAnimation = document.createElement("img");
+      channelAnimation.id = "channelAnimation";
+      channelAnimation.alt = "";
+      channelAnimation.setAttribute("aria-hidden", "true");
+      channelAnimation.src = "assets/channels/channels.gif";
+      channelLinks.prepend(channelAnimation);
+    }
+
+    function hideChannels() {
+      clearTimeout(channelHoverTimer);
+      channelsPinned = false;
+      channelsNav.classList.remove("is-open", "is-pinned");
+      channelLinks.hidden = true;
+      tvIcon.setAttribute("aria-expanded", "false");
+      if (channelAnimation) {
+        channelAnimation.removeAttribute("src");
+        channelAnimation.remove();
+        channelAnimation = null;
+      }
+    }
+
+    tvIcon.addEventListener("pointerenter", event => {
+      if (event.pointerType === "mouse") showChannels();
+    });
+    channelsNav.addEventListener("pointerenter", () => clearTimeout(channelHoverTimer));
+    channelsNav.addEventListener("pointerleave", event => {
+      if (event.pointerType === "mouse" && !channelsPinned) {
+        // A short grace period permits movement between the three buttons.
+        channelHoverTimer = setTimeout(() => {
+          if (!channelsPinned && !channelLinks.contains(document.activeElement)) hideChannels();
+        }, 300);
+      }
+    });
+    tvIcon.addEventListener("click", () => {
+      if (channelsPinned) hideChannels();
+      else showChannels(true);
+    });
+    channelsNav.addEventListener("focusout", () => {
+      setTimeout(() => {
+        if (!channelsPinned && !channelsNav.contains(document.activeElement) && !channelsNav.matches(":hover")) hideChannels();
+      }, 0);
+    });
+    document.addEventListener("pointerdown", event => {
+      if (!currentChannelSection && !channelLinks.hidden && !channelsNav.contains(event.target)) hideChannels();
+    });
+    window.addEventListener("blur", () => {
+      if (!currentChannelSection) hideChannels();
+    });
+
+    function openChannelSection(button) {
+      const section = document.getElementById(button.dataset.channel);
+      if (!section || currentChannelSection) return;
+      channelTrigger = button;
+      hideChannels();
+      currentChannelSection = section;
+      section.hidden = false;
+      startChannelMedia(section);
+      channelHome.inert = true;
+      document.body.classList.add("channel-section-open");
+      section.querySelector(".channel-close").focus();
+    }
+    function closeChannelSection() {
+      if (!currentChannelSection) return;
+      stopChannelMedia(currentChannelSection);
+      currentChannelSection.hidden = true;
+      currentChannelSection = null;
+      channelHome.inert = false;
+      document.body.classList.remove("channel-section-open");
+      showChannels(true);
+      if (channelTrigger) channelTrigger.focus();
+      else tvIcon.focus();
+      channelTrigger = null;
+    }
+    channelButtons.forEach(button => button.addEventListener("click", () => openChannelSection(button)));
+    document.querySelectorAll(".channel-close").forEach(button => button.addEventListener("click", closeChannelSection));
+
+    document.addEventListener("keydown", event => {
+      if (currentChannelSection) {
+        if (event.key === "Escape") {
+          event.preventDefault();
+          closeChannelSection();
+        } else if (event.key === "Tab") {
+          const focusables = [...currentChannelSection.querySelectorAll(
+            "button:not([disabled]), a[href], input:not([disabled]), textarea:not([disabled]), select:not([disabled]), video[controls], [tabindex]:not([tabindex='-1'])"
+          )].filter(element => !element.hidden && element.getClientRects().length);
+          if (!focusables.length) return;
+          const first = focusables[0], last = focusables[focusables.length - 1];
+          if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+          else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+        }
+      } else if (event.key === "Escape" && !channelLinks.hidden) {
+        event.preventDefault();
+        hideChannels();
+        tvIcon.focus();
+      }
+    });
+  </script>
+</body>
+</html>
